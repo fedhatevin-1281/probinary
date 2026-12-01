@@ -609,7 +609,7 @@
         <label style="font-size: 10px; color: var(--text-gray); display:block; margin-bottom: 4px; font-weight: 700;">AMOUNT (USD)</label>
         <div style="display: flex; align-items: center; background: var(--bg-card-alt); border: 1px solid var(--border-card); border-radius: 8px; padding: 6px 12px;">
           <span style="font-size: 16px; color: var(--accent-lavender); font-weight: 700; margin-right: 4px;">$</span>
-          <input id="mpesaUsd" type="number" value="50" min="1" class="mono" style="width:100%; background:transparent; border:none; color:#fff; font-size:18px; font-weight: 700; outline:none;"/>
+          <input id="mpesaUsd" type="number" value="50" min="5" class="mono" style="width:100%; background:transparent; border:none; color:#fff; font-size:18px; font-weight: 700; outline:none;"/>
         </div>
         <div id="mpesaKesRate" class="mono" style="font-size:11px; color:var(--accent-lavender); margin-top:4px;">≈ KES 6,475 (1 USD = 129.5 KES)</div>
       </div>
@@ -911,7 +911,7 @@
         const usd = parseFloat(document.getElementById('mpesaUsd').value) || 0;
         const phone = document.getElementById('mpesaPhone').value.trim();
         const hasPendingMpesaOrder = Boolean(currentPendingMpesaOrder);
-        if (!hasPendingMpesaOrder && usd <= 0) { alert('Please enter a valid amount.'); return; }
+        if (!hasPendingMpesaOrder && usd < 5) { alert('Minimum deposit is $5 USD.'); return; }
         if (!hasPendingMpesaOrder && !phone) { alert('Please enter your Safaricom phone number.'); return; }
 
         const btn = document.getElementById('btnSubmitMpesa');
@@ -1009,7 +1009,7 @@
       window.generateCryptoOrder = async function() {
         const usd = parseFloat(document.getElementById('cryptoUsdAmount').value) || 0;
         const curr = document.getElementById('cryptoCurrencySelect').value;
-        if (usd < 5) { alert('Minimum crypto deposit is $5 USD.'); return; }
+        if (usd < 5) { alert('Minimum deposit is $5 USD.'); return; }
 
         const token = localStorage.getItem('auth_token');
         if (!token) { alert('Please sign in before making a live crypto deposit.'); return; }
