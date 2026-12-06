@@ -6,6 +6,7 @@ const files = [
   "balance.js",
   "bot.html",
   "design-system.css",
+  "finance-monitor.html",
   "history.html",
   "scanner.html",
   "simulation-chart.js",

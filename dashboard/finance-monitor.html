@@ -39,11 +39,12 @@
     .date-line { margin-top: 6px; color: var(--muted); font-size: 12px; }
     .live-state { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; white-space: nowrap; }
     .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
-    .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
     .metric { min-width: 0; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 7px; }
     .metric-label { color: var(--muted); font-size: 11px; font-weight: 700; text-transform: uppercase; }
     .metric-value { margin-top: 5px; font-size: 23px; font-weight: 750; font-variant-numeric: tabular-nums; }
     .metric-value.manual { color: var(--amber); }
+    .metric-value.accounts { color: var(--green); }
     .section { margin-top: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
     .section-head { min-height: 56px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 14px; border-bottom: 1px solid var(--line); }
     h2 { margin: 0; font-size: 15px; }
@@ -58,6 +59,8 @@
     .source-tag.manual { color: #ffe2a6; border-color: #6a542d; background: #332918; }
     .status-tag.pending { color: var(--amber); }
     .status-tag.approved, .status-tag.processing { color: var(--accent); }
+    .status-tag.active { color: var(--green); }
+    .status-tag.suspended, .status-tag.deactivated { color: var(--red); }
     .row-actions { display: flex; justify-content: end; gap: 6px; }
     .row-actions .button { min-height: 30px; padding: 4px 8px; font-size: 11px; }
     .empty, .message { padding: 24px 16px; color: var(--muted); text-align: center; }
@@ -67,6 +70,9 @@
     .restricted h1 { font-size: 20px; }
     .restricted p { color: var(--muted); }
     [hidden] { display: none !important; }
+    @media (max-width: 900px) {
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
     @media (max-width: 650px) {
       .topbar { padding: 10px 14px; }
       .shell { padding: 22px 12px 36px; }
@@ -102,6 +108,7 @@
       <div class="metric"><div class="metric-label">Deposited today</div><div class="metric-value" id="totalDeposits">$0.00</div></div>
       <div class="metric"><div class="metric-label">Deposit transactions</div><div class="metric-value" id="depositCount">0</div></div>
       <div class="metric"><div class="metric-label">Admin manual credits</div><div class="metric-value manual" id="manualTotal">$0.00</div></div>
+      <div class="metric"><div class="metric-label">Accounts joined today</div><div class="metric-value accounts" id="newAccountsCount">0</div></div>
     </div>
 
     <section class="section" aria-labelledby="depositTitle">
@@ -130,6 +137,19 @@
       </div>
       <div class="notice" style="padding:0 16px 14px">Mark a request completed only after the payout has been sent.</div>
     </section>
+
+    <section class="section" aria-labelledby="newAccountsTitle">
+      <div class="section-head">
+        <div><h2 id="newAccountsTitle">Accounts joined today</h2><div class="section-meta">Accounts created today in Africa/Nairobi time</div></div>
+        <div class="section-meta" id="newAccountsRowsLabel">0 accounts</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Joined</th><th>Account</th><th>User ID</th><th>Status</th></tr></thead>
+          <tbody id="newAccountsBody"><tr><td class="empty" colspan="4">Loading today's new accounts...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
   </main>
 
   <section class="restricted" id="accessMessage" hidden>
@@ -148,6 +168,7 @@
       const errorMessage = document.getElementById('errorMessage');
       const depositsBody = document.getElementById('depositsBody');
       const withdrawalsBody = document.getElementById('withdrawalsBody');
+      const newAccountsBody = document.getElementById('newAccountsBody');
 
       function escapeHtml(value) {
         return String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
@@ -226,6 +247,26 @@
         }).join('');
       }
 
+      function renderNewAccounts(accounts, reportedCount) {
+        const count = Number.isFinite(Number(reportedCount)) ? Number(reportedCount) : accounts.length;
+        document.getElementById('newAccountsCount').textContent = String(count);
+        document.getElementById('newAccountsRowsLabel').textContent = `${count} ${count === 1 ? 'account' : 'accounts'}`;
+        if (!accounts.length) {
+          newAccountsBody.innerHTML = '<tr><td class="empty" colspan="4">No new accounts created today.</td></tr>';
+          return;
+        }
+
+        newAccountsBody.innerHTML = accounts.map(account => {
+          const status = String(account.accountStatus || 'active').toLowerCase();
+          return `<tr>
+            <td>${escapeHtml(dateTime(account.createdAt))}</td>
+            <td>${escapeHtml(account.userName)}<br><span class="section-meta">${escapeHtml(account.userEmail)}</span></td>
+            <td>#${escapeHtml(account.id)}</td>
+            <td><span class="status-tag ${escapeHtml(status)}">${escapeHtml(status)}</span></td>
+          </tr>`;
+        }).join('');
+      }
+
       async function loadMonitor() {
         if (!token) {
           showAccess('Sign in required', 'Sign in with an authorized account to open this monitor.');
@@ -249,10 +290,11 @@
 
           monitor.hidden = false;
           accessMessage.hidden = true;
-          document.getElementById('dayLabel').textContent = `${data.date} · ${data.timeZone} · completed deposits only`;
+          document.getElementById('dayLabel').textContent = `${data.date} · ${data.timeZone} · completed deposits, open withdrawals & new accounts`;
           document.getElementById('updatedLabel').textContent = `Updated ${new Intl.DateTimeFormat('en-KE', { timeZone: 'Africa/Nairobi', timeStyle: 'short' }).format(new Date())}`;
           renderDeposits(Array.isArray(data.deposits) ? data.deposits : []);
           renderWithdrawals(Array.isArray(data.withdrawals) ? data.withdrawals : []);
+          renderNewAccounts(Array.isArray(data.newAccounts) ? data.newAccounts : [], data.newAccountsCount);
         } catch (error) {
           errorMessage.hidden = false;
           errorMessage.textContent = error.message || 'Unable to load finance data.';
