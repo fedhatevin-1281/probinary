@@ -587,6 +587,8 @@
         padding: 5px 10px;
         background: #0d0920;
         border-bottom: 1px solid rgba(168, 85, 247, 0.1);
+        position: relative;
+        z-index: 20;
       }
 
       /* Volatility pill */
@@ -603,6 +605,71 @@
         color: var(--accent-lavender);
         cursor: pointer;
         white-space: nowrap;
+      }
+
+      .mob-market-menu {
+        position: absolute;
+        top: calc(100% + 4px);
+        right: 10px;
+        width: min(360px, calc(100vw - 20px));
+        max-height: min(70dvh, 500px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 12px;
+        border: 1px solid var(--border-card-alt);
+        border-radius: 10px;
+        background: #130c27;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+        z-index: 30;
+      }
+
+      .mob-market-menu[hidden] {
+        display: none;
+      }
+
+      .mob-market-menu-title {
+        margin-bottom: 10px;
+        color: var(--text-white);
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      .mob-market-tier {
+        padding: 10px 0;
+        border-top: 1px solid var(--border-card);
+      }
+
+      .mob-market-tier h3 {
+        margin-bottom: 8px;
+        color: var(--accent-lavender);
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      .mob-market-indices {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .mob-market-option {
+        padding: 7px 9px;
+        border: 1px solid var(--border-card);
+        border-radius: 16px;
+        background: var(--bg-card-alt);
+        color: var(--text-gray);
+        font: inherit;
+        font-size: 10px;
+        font-weight: 700;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+
+      .mob-market-option:hover,
+      .mob-market-option[aria-pressed="true"] {
+        background: rgba(168, 85, 247, 0.18);
+        border-color: var(--accent-purple);
+        color: var(--accent-lavender);
       }
 
       /* Real/Demo pill */
@@ -1930,12 +1997,48 @@
 
     <div class="mob-market-row">
       <div class="mob-topbar-right">
-        <div class="mob-vol-pill">
+        <button class="mob-vol-pill" id="mobMarketSelector" type="button" aria-expanded="false"
+          aria-controls="mobMarketMenu">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2" /></svg>
-          Volatility
+          <span id="mobMarketLabel">Volatility</span>
           <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
             stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+        </button>
+        <div class="mob-market-menu" id="mobMarketMenu" aria-label="Volatility markets" hidden>
+          <div class="mob-market-menu-title">Volatility tiers</div>
+          <section class="mob-market-tier">
+            <h3>Low Volatility</h3>
+            <div class="mob-market-indices">
+              <button class="mob-market-option" type="button" data-mobile-asset="V10" data-market-label="Volatility 10" aria-pressed="false">Volatility 10</button>
+              <button class="mob-market-option" type="button" data-mobile-asset="V15" data-market-label="Volatility 15 (1s)" aria-pressed="false">Volatility 15 (1s)</button>
+              <button class="mob-market-option" type="button" data-mobile-asset="V25" data-market-label="Volatility 25" aria-pressed="false">Volatility 25</button>
+            </div>
+          </section>
+          <section class="mob-market-tier">
+            <h3>Medium Volatility</h3>
+            <div class="mob-market-indices">
+              <button class="mob-market-option" type="button" data-mobile-asset="V30" data-market-label="Volatility 30 (1s)" aria-pressed="false">Volatility 30 (1s)</button>
+              <button class="mob-market-option" type="button" data-mobile-asset="V50" data-market-label="Volatility 50" aria-pressed="false">Volatility 50</button>
+            </div>
+          </section>
+          <section class="mob-market-tier">
+            <h3>High Volatility</h3>
+            <div class="mob-market-indices">
+              <button class="mob-market-option" type="button" data-mobile-asset="V75" data-market-label="Volatility 75" aria-pressed="false">Volatility 75</button>
+              <button class="mob-market-option" type="button" data-mobile-asset="V90" data-market-label="Volatility 90 (1s)" aria-pressed="false">Volatility 90 (1s)</button>
+              <button class="mob-market-option" type="button" data-mobile-asset="V100" data-market-label="Volatility 100" aria-pressed="false">Volatility 100</button>
+            </div>
+          </section>
+          <section class="mob-market-tier">
+            <h3>Extreme Volatility</h3>
+            <div class="mob-market-indices">
+              <button class="mob-market-option" type="button" data-mobile-asset="V150" data-market-label="Volatility 150 (1s)" aria-pressed="false">Volatility 150 (1s)</button>
+              <button class="mob-market-option" type="button" data-mobile-asset="V200" data-market-label="Volatility 200 (1s)" aria-pressed="false">Volatility 200 (1s)</button>
+              <button class="mob-market-option" type="button" data-mobile-asset="V250" data-market-label="Volatility 250 (1s)" aria-pressed="false">Volatility 250 (1s)</button>
+              <button class="mob-market-option" type="button" data-mobile-asset="V300" data-market-label="Volatility 300 (1s)" aria-pressed="false">Volatility 300 (1s)</button>
+            </div>
+          </section>
         </div>
         <div class="mob-real-pill" onclick="toggleMobRealDemo()">
           <span class="mob-real-dot"></span>
@@ -3623,6 +3726,18 @@
         'BTC/USD': { price: 91420.0, precision: 2, delta: 12.0 },
         'ETH/USD': { price: 3140.50, precision: 2, delta: 1.8 },
         'XAU/USD': { price: 2684.30, precision: 2, delta: 0.8 },
+        'V10': { price: 1696.54, precision: 2, delta: 0.1 },
+        'V15': { price: 2200.00, precision: 2, delta: 0.15 },
+        'V25': { price: 8421.18, precision: 2, delta: 0.25 },
+        'V30': { price: 4500.00, precision: 2, delta: 0.3 },
+        'V50': { price: 10000.00, precision: 2, delta: 0.5 },
+        'V75': { price: 23218.70, precision: 2, delta: 0.75 },
+        'V90': { price: 27000.00, precision: 2, delta: 0.9 },
+        'V100': { price: 35000.00, precision: 2, delta: 1.0 },
+        'V150': { price: 50000.00, precision: 2, delta: 1.5 },
+        'V200': { price: 65000.00, precision: 2, delta: 2.0 },
+        'V250': { price: 80000.00, precision: 2, delta: 2.5 },
+        'V300': { price: 95000.00, precision: 2, delta: 3.0 },
       };
 
       let mobAsset = 'EUR/USD';
@@ -3654,6 +3769,50 @@
         p += (Math.random() - 0.498) * ASSETS_MOB[mobAsset].delta;
         mobPriceHistory.push(parseFloat(p.toFixed(ASSETS_MOB[mobAsset].precision)));
       }
+
+      const mobMarketSelector = document.getElementById('mobMarketSelector');
+      const mobMarketMenu = document.getElementById('mobMarketMenu');
+      const mobMarketLabel = document.getElementById('mobMarketLabel');
+
+      function closeMobileMarketMenu() {
+        if (!mobMarketMenu || !mobMarketSelector) return;
+        mobMarketMenu.hidden = true;
+        mobMarketSelector.setAttribute('aria-expanded', 'false');
+      }
+
+      mobMarketSelector?.addEventListener('click', () => {
+        const isOpen = mobMarketMenu.hidden;
+        mobMarketMenu.hidden = !isOpen;
+        mobMarketSelector.setAttribute('aria-expanded', String(isOpen));
+      });
+
+      document.querySelectorAll('[data-mobile-asset]').forEach(option => {
+        option.addEventListener('click', () => {
+          const asset = option.dataset.mobileAsset;
+          if (!Object.prototype.hasOwnProperty.call(ASSETS_MOB, asset)) return;
+
+          mobAsset = asset;
+          mobPriceHistory = [];
+          mobLastDigits = [];
+          let price = ASSETS_MOB[mobAsset].price;
+          for (let i = 0; i < 80; i++) {
+            price += (Math.random() - 0.498) * ASSETS_MOB[mobAsset].delta;
+            mobPriceHistory.push(parseFloat(price.toFixed(ASSETS_MOB[mobAsset].precision)));
+          }
+
+          mobMarketLabel.textContent = option.dataset.marketLabel;
+          document.querySelectorAll('[data-mobile-asset]').forEach(marketOption => {
+            marketOption.setAttribute('aria-pressed', String(marketOption === option));
+          });
+          closeMobileMarketMenu();
+          mobRenderChart();
+          mobRenderDigits();
+        });
+      });
+
+      document.addEventListener('click', event => {
+        if (!event.target.closest('.mob-market-row')) closeMobileMarketMenu();
+      });
 
       // ---- Helpers ----
       function mobGetBal() {
@@ -3797,9 +3956,12 @@
 
       // ---- TICK ENGINE ----
       function mobTick() {
+        Object.values(ASSETS_MOB).forEach(asset => {
+          const delta = (Math.random() - 0.499) * asset.delta;
+          asset.price = parseFloat((asset.price + delta).toFixed(asset.precision));
+        });
+
         const cfg = ASSETS_MOB[mobAsset];
-        const delta = (Math.random() - 0.499) * cfg.delta;
-        cfg.price = parseFloat((cfg.price + delta).toFixed(cfg.precision));
         mobPriceHistory.push(cfg.price);
         if (mobPriceHistory.length > 150) mobPriceHistory.shift();
 
@@ -3833,7 +3995,8 @@
       // ---- TRADE EXECUTION ----
       async function mobPlaceOrder(dir, stakeAmt, isBot) {
         stakeAmt = stakeAmt || mobStake;
-        const entryP = ASSETS_MOB[mobAsset].price;
+        const tradeAsset = mobAsset;
+        const entryP = ASSETS_MOB[tradeAsset].price;
         let contractParameters = {};
         try {
           if (typeof window.getTradeContractParameters === 'function') {
@@ -3871,7 +4034,7 @@
                 mode: isDemo ? 'demo' : 'real',
                 direction: dir,
                 stake: stakeAmt,
-                asset: mobAsset,
+                asset: tradeAsset,
                 tradeType: mobTradeType,
                 entryPrice: entryP,
                 ...contractParameters
@@ -3885,6 +4048,7 @@
             window.setDatabaseDemoBalance?.(Number(data.demoBalance || 0));
             mobActiveTrades.push({
               id: data.trade.id || tradeId,
+              asset: tradeAsset,
               dir,
               type: mobTradeType,
               stake: stakeAmt,
@@ -3921,13 +4085,14 @@
             fetch('/api/trading/order', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-              body: JSON.stringify({ id: tradeId, stake: stakeAmt, asset: mobAsset, tradeType: mobTradeType, direction: dir.toLowerCase(), entryPrice: entryP, duration: 5, isDemo, ...contractParameters })
+              body: JSON.stringify({ id: tradeId, stake: stakeAmt, asset: tradeAsset, tradeType: mobTradeType, direction: dir.toLowerCase(), entryPrice: entryP, duration: 5, isDemo, ...contractParameters })
             }).catch(() => { });
           } catch (_) { }
         }
 
         mobActiveTrades.push({
           id: tradeId,
+          asset: tradeAsset,
           dir,
           type: mobTradeType,
           stake: stakeAmt,
@@ -3945,9 +4110,11 @@
         mobActiveTrades = mobActiveTrades.filter(t => t.ticks > 0);
 
         settled.forEach(async t => {
-          const exit = ASSETS_MOB[mobAsset].price;
-          const exitDigit = parseInt(exit.toFixed(ASSETS_MOB[mobAsset].precision).replace('.', '').slice(-1), 10) || 0;
-          const entryDigit = parseInt(t.entryPrice.toFixed(ASSETS_MOB[mobAsset].precision).replace('.', '').slice(-1), 10) || 0;
+          const tradeAsset = t.asset || mobAsset;
+          const tradePrecision = ASSETS_MOB[tradeAsset].precision;
+          const exit = ASSETS_MOB[tradeAsset].price;
+          const exitDigit = parseInt(exit.toFixed(tradePrecision).replace('.', '').slice(-1), 10) || 0;
+          const entryDigit = parseInt(t.entryPrice.toFixed(tradePrecision).replace('.', '').slice(-1), 10) || 0;
           let isWin;
           if (t.simulationResult) {
             isWin = t.simulationResult.outcome === 'win';
