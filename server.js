@@ -2,7 +2,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { handleAuth } = require('./lib/auth');
+const { handleAuth, hasSimulationAccess } = require('./lib/auth');
 const { handleApi } = require('./lib/api-router');
 const { handleMakamescoPay } = require('./lib/makamescopay');
 const { handleNowPayments } = require('./lib/nowpayments');
@@ -546,12 +546,12 @@ const server = http.createServer(async (req, res) => {
     // 80% Win Rate Simulation Engine Check
     const isSimulationAccount = user.is80WinRate || user.simulation || user.email === 'simulation@probinary.com';
     if (isSimulationAccount) {
-      if (Math.random() < 0.80) {
-        outcome = 'win';
-        if (payout <= 0) {
-          const stake = parseFloat(body.stake) || 10;
-          payout = parseFloat((stake * 1.87).toFixed(2));
-        }
+      outcome = Math.random() < 0.80 ? 'win' : 'loss';
+      const stake = parseFloat(body.stake) || 10;
+      if (outcome === 'win') {
+        payout = parseFloat((stake * 1.87).toFixed(2));
+      } else {
+        payout = 0;
       }
     }
 
@@ -815,7 +815,7 @@ const server = http.createServer(async (req, res) => {
       const safeUsers = users.map(u => {
         const roleName = u.user_roles?.[0]?.roles?.name || '';
         const isAdmin = roleName === 'super_admin' || roleName === 'admin' || u.email === 'admin@probinary.com' || u.email === 'superadmin@probinary.com';
-        const isSimulation = u.email === 'simulation@probinary.com' || (u.username && u.username.includes('simulation'));
+        const isSimulation = hasSimulationAccess(u.email) || (u.username && u.username.includes('simulation'));
         const bal = parseFloat(u.wallets?.current_balance ?? (isAdmin ? 25000.00 : (isSimulation ? 10000.00 : 0)));
 
         return {

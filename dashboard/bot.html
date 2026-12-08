@@ -628,7 +628,7 @@
                 <div style="font-size: 11px; color: var(--text-gray); margin-top: 2px;">Low risk, steady returns</div>
               </div>
               <div style="font-size: 11px; color: var(--text-gray); margin-top: 4px;">
-                Win Rate <span style="font-weight: 700; color: #fff;">72%</span>
+                Win Rate <span id="conservativeWinRate" style="font-weight: 700; color: #fff;">25%</span>
               </div>
             </div>
 
@@ -640,7 +640,7 @@
                 <div style="font-size: 11px; color: var(--text-gray); margin-top: 2px;">Balanced risk-reward</div>
               </div>
               <div style="font-size: 11px; color: var(--text-gray); margin-top: 4px;">
-                Win Rate <span style="font-weight: 700; color: var(--accent-lavender);">65%</span>
+                Win Rate <span id="moderateWinRate" style="font-weight: 700; color: var(--accent-lavender);">25%</span>
               </div>
             </div>
 
@@ -652,7 +652,7 @@
                 <div style="font-size: 11px; color: var(--text-gray); margin-top: 2px;">High risk, high reward</div>
               </div>
               <div style="font-size: 11px; color: var(--text-gray); margin-top: 4px;">
-                Win Rate <span style="font-weight: 700; color: #fff;">58%</span>
+                Win Rate <span id="aggressiveWinRate" style="font-weight: 700; color: #fff;">25%</span>
               </div>
             </div>
 
@@ -879,10 +879,18 @@
       let botInterval = null;
 
       const STRATEGIES = {
-        'Conservative': { winRate: 72, color: '#e0ccff', icon: 'shield', rsiBuy: 28, rsiSell: 72 },
-        'Moderate': { winRate: 65, color: '#a855f7', icon: 'scales', rsiBuy: 38, rsiSell: 62 },
-        'Aggressive': { winRate: 58, color: '#f87171', icon: 'flame', rsiBuy: 45, rsiSell: 55 }
+        'Conservative': { winRate: 25, color: '#e0ccff', icon: 'shield', rsiBuy: 28, rsiSell: 72 },
+        'Moderate': { winRate: 25, color: '#a855f7', icon: 'scales', rsiBuy: 38, rsiSell: 62 },
+        'Aggressive': { winRate: 25, color: '#f87171', icon: 'flame', rsiBuy: 45, rsiSell: 55 }
       };
+
+      function updateStrategyWinRateLabels() {
+        const winRate = isSimulationAccount ? 80 : (isDemo ? 70 : 25);
+        ['conservativeWinRate', 'moderateWinRate', 'aggressiveWinRate'].forEach(id => {
+          const label = document.getElementById(id);
+          if (label) label.textContent = winRate + '%';
+        });
+      }
 
       const ASSETS = {
         'EUR/USD': { price: 1.08420, precision: 5, delta: 0.00015 },
@@ -899,7 +907,7 @@
       let user = JSON.parse(localStorage.getItem('probinary_user') || '{"name":"Tevin fedha","email":"fedhatevin@gmail.com"}');
       const isSimulationAccount = user.simulation === true || user.is80WinRate === true ||
         String(user.name || '').trim().toLowerCase().includes('simulation') ||
-        ['martinluther200024@gmail.com', 'gideonkipngetich606@gmail.com', 'khojainternational@gmail.com', 'calebkenan@gmail.com', 'dfirekenyanao@gmail.com', 'simulation@probinary.com']
+        ['martinluther200024@gmail.com', 'gideonkipngetich606@gmail.com', 'khojainternational@gmail.com', 'calebkenan@gmail.com', 'dfirekenyanao@gmail.com', 'trendingbenben@gmail.com', 'simulation@probinary.com']
           .includes(String(user.email || '').trim().toLowerCase());
       if (isSimulationAccount) {
         isDemo = (localStorage.getItem('probinary_simulation_mode') || localStorage.getItem('probinary_account_mode')) === 'demo';
@@ -921,6 +929,7 @@
       // 2. BALANCES
       function getBal() { return isDemo ? demoBalance : realBalance; }
       function updateBalances() {
+        updateStrategyWinRateLabels();
         if (!isDemo && Number.isFinite(window.databaseWalletBalance)) realBalance = window.databaseWalletBalance;
         const bal = getBal();
         localStorage.setItem('probinary_balance', bal.toFixed(2));
@@ -1284,6 +1293,8 @@
             const u = JSON.parse(localStorage.getItem('probinary_user') || '{}');
             if (isSimulationAccount) {
               targetWinRate = 80;
+            } else if (isDemo) {
+              targetWinRate = 70;
             }
           } catch(e) {}
           const isWin = (Math.random() * 100) < targetWinRate;
@@ -1299,6 +1310,7 @@
                   tradeId: dbTradeId,
                   exitPrice: isWin ? (dir === 'Rise' ? 1.0860 : 1.0840) : (dir === 'Rise' ? 1.0840 : 1.0860),
                   outcome: isWin ? 'win' : 'loss',
+                  forcedOutcome: isWin ? 'win' : 'loss',
                   isDemo: tradeUsesSimulationWallet
                 })
               });
