@@ -885,7 +885,7 @@
       };
 
       function updateStrategyWinRateLabels() {
-        const winRate = isSimulationAccount ? 80 : (isDemo ? 70 : 25);
+        const winRate = isSimulationAccount ? 65 : (isDemo ? 70 : 25);
         ['conservativeWinRate', 'moderateWinRate', 'aggressiveWinRate'].forEach(id => {
           const label = document.getElementById(id);
           if (label) label.textContent = winRate + '%';
@@ -1292,7 +1292,7 @@
           try {
             const u = JSON.parse(localStorage.getItem('probinary_user') || '{}');
             if (isSimulationAccount) {
-              targetWinRate = 80;
+              targetWinRate = 65;
             } else if (isDemo) {
               targetWinRate = 70;
             }

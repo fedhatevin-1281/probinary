@@ -543,10 +543,10 @@ const server = http.createServer(async (req, res) => {
     let payout = parseFloat(body.payout) || 0;
     const isDemo = Boolean(body.isDemo);
 
-    // 80% Win Rate Simulation Engine Check
+    // Simulation win rate check
     const isSimulationAccount = user.is80WinRate || user.simulation || user.email === 'simulation@probinary.com';
     if (isSimulationAccount) {
-      outcome = Math.random() < 0.80 ? 'win' : 'loss';
+      outcome = Math.random() < 0.65 ? 'win' : 'loss';
       const stake = parseFloat(body.stake) || 10;
       if (outcome === 'win') {
         payout = parseFloat((stake * 1.87).toFixed(2));
@@ -826,7 +826,7 @@ const server = http.createServer(async (req, res) => {
           balance: bal,
           simulation: isSimulation,
           is80WinRate: isSimulation,
-          winRate: isSimulation ? 80 : null,
+          winRate: isSimulation ? 65 : null,
           kycStatus: (kycStore[u.id] && kycStore[u.id].status) || (isSimulation || isAdmin ? 'verified' : 'pending'),
           createdAt: u.created_at
         };
